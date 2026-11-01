@@ -1,7 +1,5 @@
-config/
-initdb.d/
-initolc.d/
-initschema.d/
+/config/
+/initdb.d/
 .env
 docker-compose.override.yaml
 

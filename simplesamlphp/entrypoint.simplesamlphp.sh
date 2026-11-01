@@ -15,6 +15,10 @@ CERT_SUBJECT="${SSP_SAML_CERT_SUBJECT:-/C=BE/ST=Brussels/L=Brussels/O=${REALM_NA
     cd $CERT_DIR
     if [ -f docker-saml.pem ]; then
         echo "Certificate is present."
+    elif [ -f /initdb.d/saml-cert.crt ] && [ -f /initdb.d/saml-key.pem ]; then
+        echo "Importing existing certificate from /initdb.d:"
+        echo -n "  saml-cert.crt: " ; openssl x509 -in /initdb.d/saml-cert.crt > docker-saml.crt && echo "OK" || echo "FAILED"
+        echo -n "  saml-key.pem: "  ; openssl pkey -in /initdb.d/saml-key.pem > docker-saml.pem  && echo "OK" || echo "FAILED"
     else
         echo "Generating new certificate."
         openssl req -subj "$CERT_SUBJECT" -newkey rsa:3072 -new -x509 -days 3652 -nodes -out docker-saml.crt -keyout docker-saml.pem

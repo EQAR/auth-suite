@@ -1,16 +1,16 @@
-FROM python:3-alpine
+ARG PYTHON_VERSION=3.13
+FROM python:${PYTHON_VERSION}-alpine
 
 ARG LDAPCHERRY_REPO=EQAR/ldapcherry
 ARG LDAPCHERRY_SOURCE=heads/master
 
-ENV PYTHONUNBUFFERED 1
-ENV PYTHONDONTWRITEBYTECODE 1
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1
 
 
 RUN pip install --upgrade pip
 RUN apk add --no-cache \
     build-base \
-    python3-dev \
     krb5-dev \
     cyrus-sasl-dev \
     gettext \
@@ -27,7 +27,9 @@ RUN mkdir -p /opt/ldapcherry /tmp \
 
 WORKDIR /opt/ldapcherry
 
-RUN pip install -r requirements.txt
+# python-kadmV fills the removed tp_print slot and has K&R prototypes in getdate.y that break under C23 (GCC 15 default)
+RUN CFLAGS="-std=gnu17 -Wno-error=int-conversion -Wno-error=incompatible-pointer-types" \
+    pip install -r requirements.txt
 
 RUN pip install .
 

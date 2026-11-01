@@ -12,9 +12,6 @@ services:
       - kdb:/var/lib/krb5kdc
       - keytab:/etc/krb5keytab
     hostname: kadmin
-    ports:
-      - "${KADMIN_PORT:-749}:749/tcp"
-      - "${KADMIN_PORT:-749}:749/udp"
     environment:
       - KRB_REALM
       - REALM_NAME
@@ -37,9 +34,6 @@ services:
     volumes:
       - kdb:/var/lib/krb5kdc
     hostname: kdc
-    ports:
-      - "${KDC_PORT:-88}:88/tcp"
-      - "${KDC_PORT:-88}:88/udp"
     environment:
       - KRB_REALM
       - KRB_DOMAIN_NAME
@@ -101,6 +95,8 @@ services:
     volumes:
       - ldap:/var/lib/openldap
       - keytab:/etc/krb5keytab
+      - ./config/ldap/schema.d:/initschema.d:ro
+      - ./config/ldap/olc.d:/initolc.d:ro
     hostname: ${LDAP_HOSTNAME:-slapd}
     ports:
       - "${LDAP_PORT:-389}:389/tcp"
@@ -154,17 +150,24 @@ services:
       dockerfile: Dockerfile.php
     volumes:
       - samlcert:/var/lib/simplesamlphp/cert
+      - ./config/saml20-sp-remote.d:/etc/simplesamlphp/metadata/saml20-sp-remote.d:ro
     environment:
       - LDAP_SUFFIX
+      - REALM_NAME
       - "SSP_BASE_URL=${SSP_BASE_URL:-http://localhost:8080}"
       - SSP_ADMIN_NAME
       - SSP_ADMIN_EMAIL
-      - SSP_FROM_EMAIL
       - SSP_ORG_NAME
       - SSP_ORG_DISPLAY
       - SSP_ORG_URL
       - SSP_ADMIN_PASSWORD
       - SSP_SECRET_SALT
+      - SSP_SAML_CERT_SUBJECT
+      - SSP_THEME
+      - SMTP_HOST
+      - SMTP_PORT
+      - SMTP_FROM
+      - LDAPCHERRY_URL
     depends_on:
       - slapd
 

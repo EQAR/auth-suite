@@ -13,7 +13,7 @@ RUN apk add --no-cache \
 # empty the default configuration & create empty dirs
 RUN rm -rf /etc/openldap/slapd.d /var/lib/openldap \
 	&& mkdir /etc/openldap/slapd.d /var/lib/openldap /var/run/slapd \
-	&& chown -R ldap.ldap /etc/openldap/slapd.d /var/lib/openldap /var/run/slapd
+	&& chown -R ldap:ldap /etc/openldap/slapd.d /var/lib/openldap /var/run/slapd
 
 # add Kerberos config
 RUN mkdir -p /etc/krb5kdc && \

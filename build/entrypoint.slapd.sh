@@ -112,7 +112,7 @@ if [ ! -f /etc/krb5keytab/slapd.keytab ]; then
 fi
 
 # fix LDAP database + saslauthd socket permissions
-chown -R ldap.ldap \
+chown -R ldap:ldap \
     /etc/openldap/slapd.d \
     /var/lib/openldap \
     /var/run/slapd
