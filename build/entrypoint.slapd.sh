@@ -6,7 +6,9 @@
 check_if_realm_in_env
 check_if_suffix_in_env
 
-if [ ! -f /var/lib/openldap/data.mdb ] && [ ! -d /initdb.d ] && [ -z "${LDAP_SYNCREPL_PROVIDER}" ]; then
+if [ ! -f /var/lib/openldap/data.mdb ] \
+    && [ -z "$(find /initdb.d -maxdepth 1 -name '*.ldif' 2>/dev/null)" ] \
+    && [ -z "${LDAP_SYNCREPL_PROVIDER}" ]; then
     # if a new database needs to be initialised, we need to assure that LDAP_SUFFIX is an o or ou object
     LDAP_ROOT_ATTRIBUTE="$(echo $LDAP_SUFFIX | cut -d, -f1 | cut -d= -f1)"
     LDAP_ROOT_VALUE="$(echo $LDAP_SUFFIX | cut -d, -f1 | cut -d= -f2)"
@@ -38,12 +40,14 @@ if [ ! -f "/etc/openldap/slapd.d/cn=config.ldif" ]; then
     done
     if [ -d /usr/local/share/ldap-schema.d ]; then
         for i in /usr/local/share/ldap-schema.d/*.ldif ; do
+            [ -f "${i}" ] || continue
             echo -n " (image)$(basename ${i})"
             slapadd -n0 -F /etc/openldap/slapd.d -l "${i}"
         done
     fi
     if [ -d /initschema.d ]; then
         for i in /initschema.d/*.ldif ; do
+            [ -f "${i}" ] || continue
             echo -n " (initschema.d)$(basename ${i})"
             slapadd -n0 -F /etc/openldap/slapd.d -l "${i}"
         done
@@ -64,9 +68,10 @@ if [ ! -f "/etc/openldap/slapd.d/cn=config.ldif" ]; then
         slapmodify -n0 -F /etc/openldap/slapd.d -l /etc/openldap/config_syncprov_replica.ldif
         echo " OK."
     fi
-    if [ -d /initolc.d ]; then
+    if [ -n "$(find /initolc.d -maxdepth 1 -name '*.ldif' 2>/dev/null)" ]; then
         echo -n "Applying slapd configuration modifications:"
         for i in /initolc.d/*.ldif ; do
+            [ -f "${i}" ] || continue
             echo -n " (initolc.d)$(basename ${i})"
             slapmodify -n0 -F /etc/openldap/slapd.d -l "${i}"
         done
@@ -79,7 +84,7 @@ fi
 # if LDAP database is empty, prime with data
 # (but only if we are solo/main instance)
 if [ ! -f /var/lib/openldap/data.mdb ] && [ -z "${LDAP_SYNCREPL_PROVIDER}" ]; then
-    if [ -d /initdb.d ] &&  [ -n "$(find /initdb.d -name '*.ldif')" ]; then
+    if [ -n "$(find /initdb.d -maxdepth 1 -name '*.ldif' 2>/dev/null)" ]; then
         echo -n "Initializing LDAP database from /initdb.d: "
         for i in /initdb.d/*.ldif ; do
             echo -n " $(basename ${i})"
