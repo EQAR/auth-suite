@@ -35,6 +35,11 @@ $metadata[getenv_docker('SSP_BASE_URL')] = [
     'NameIDFormat' => 'urn:oasis:names:tc:SAML:2.0:nameid-format:persistent',
     'attributes.NameFormat' => 'urn:oasis:names:tc:SAML:2.0:attrname-format:uri',
     'authproc' => [
+        // Default persistent NameID
+        10 => [
+            'class' => 'saml:PersistentNameID',
+            'identifyingAttribute' => 'uid',
+        ],
         // Convert LDAP names to oids.
         100 => [
             'class' => 'core:AttributeMap',
