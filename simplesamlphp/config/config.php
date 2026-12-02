@@ -10,6 +10,9 @@ include('getenv-docker.php');
 
 $httpUtils = new \SimpleSAML\Utils\HTTP();
 
+// Cookies get the Secure flag (and SameSite=None) only when served over HTTPS
+$sspIsHttps = str_starts_with((string) getenv_docker('SSP_BASE_URL'), 'https://');
+
 $config = [
 
     /*******************************
@@ -390,8 +393,11 @@ $config = [
      * Set this to TRUE if the user only accesses your service
      * through https. If the user can access the service through
      * both http and https, this must be set to FALSE.
+     *
+     * Here it follows the scheme of SSP_BASE_URL. Browsers reject
+     * SameSite=None cookies without the Secure flag.
      */
-    'session.cookie.secure' => false,
+    'session.cookie.secure' => $sspIsHttps,
 
     /*
      * Set the SameSite attribute in the cookie.
@@ -410,7 +416,7 @@ $config = [
      * Example:
      *  'session.cookie.samesite' => 'None',
      */
-    'session.cookie.samesite' => $httpUtils->canSetSameSiteNone() ? 'None' : null,
+    'session.cookie.samesite' => ($sspIsHttps && $httpUtils->canSetSameSiteNone()) ? 'None' : 'Lax',
 
     /*
      * Options to override the default settings for php sessions.
@@ -597,10 +603,10 @@ $config = [
     'language.cookie.name' => 'language',
     'language.cookie.domain' => '',
     'language.cookie.path' => '/',
-    'language.cookie.secure' => true,
+    'language.cookie.secure' => $sspIsHttps,
     'language.cookie.httponly' => false,
     'language.cookie.lifetime' => (60 * 60 * 24 * 900),
-    'language.cookie.samesite' => $httpUtils->canSetSameSiteNone() ? 'None' : null,
+    'language.cookie.samesite' => ($sspIsHttps && $httpUtils->canSetSameSiteNone()) ? 'None' : 'Lax',
 
     /**
      * Custom getLanguage function called from SimpleSAML\Locale\Language::getLanguage().

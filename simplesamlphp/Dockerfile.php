@@ -1,5 +1,5 @@
 # work starts here
-FROM php:8-fpm-alpine
+FROM php:8.5-fpm-alpine
 
 # install Debian packagesa and required PHP extensions
 RUN apk add --no-cache wget libldap openldap-dev \
